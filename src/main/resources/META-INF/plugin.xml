@@ -1,0 +1,43 @@
+<idea-plugin>
+    <id>io.codzee.jetbrains</id>
+    <name>Codzee</name>
+    <vendor url="https://www.codzee.io">Codzee</vendor>
+    <description><![CDATA[
+        <p>Review your local changes with Codzee before you push. See the findings on the right lines and apply suggested fixes with one click.</p>
+        <ul>
+            <li>Reviews all, committed or uncommitted changes, only when you ask</li>
+            <li>Never sends files that look like they hold secrets, such as <code>.env</code></li>
+            <li>Works in every JetBrains IDE and with every language</li>
+        </ul>
+        <p>Needs a Codzee account and a repository connected to Codzee. Your changes and the full contents of the changed files are sent to Codzee for the review. <a href="https://www.codzee.io/privacy">Privacy policy</a></p>
+    ]]></description>
+    <change-notes><![CDATA[
+        <p>First version: sign in, review your changes, see the findings in the editor and apply suggested fixes.</p>
+    ]]></change-notes>
+
+    <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <toolWindow id="Codzee" anchor="right" icon="/icons/codzee.svg"
+                    factoryClass="io.codzee.review.ui.CodzeeToolWindowFactory"/>
+        <intentionAction>
+            <className>io.codzee.review.ui.ApplyFixIntention</className>
+            <category>Codzee</category>
+            <skipBeforeAfter>true</skipBeforeAfter>
+        </intentionAction>
+    </extensions>
+
+    <actions>
+        <group id="Codzee.Menu" text="Codzee" popup="true" icon="/icons/codzee.svg">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <action id="Codzee.Open" class="io.codzee.review.ui.OpenCodzeeAction" text="Open Codzee"
+                    description="Open the Codzee window"/>
+            <action id="Codzee.Review" class="io.codzee.review.ui.ReviewAction" text="Review My Changes with Codzee"
+                    description="Review your local changes; uses 1 editor review"/>
+            <action id="Codzee.SignIn" class="io.codzee.review.ui.SignInAction" text="Sign in to Codzee"
+                    description="Sign in to Codzee in the browser"/>
+            <action id="Codzee.SignOut" class="io.codzee.review.ui.SignOutAction" text="Sign Out of Codzee"
+                    description="End this IDE's Codzee sign-in"/>
+        </group>
+    </actions>
+</idea-plugin>
