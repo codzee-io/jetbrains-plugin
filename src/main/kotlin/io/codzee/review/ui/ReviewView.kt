@@ -2,6 +2,7 @@ package io.codzee.review.ui
 
 import com.intellij.icons.AllIcons
 import com.intellij.openapi.ui.ComboBox
+import com.intellij.openapi.util.text.StringUtil
 import com.intellij.ui.SimpleListCellRenderer
 import com.intellij.ui.components.ActionLink
 import com.intellij.util.ui.JBFont
@@ -145,6 +146,8 @@ private fun findingRow(f: Finding, index: Int, placed: Placed?, selected: Boolea
         putClientProperty("html.disable", true)
         text = title
         name = "finding-$index"
+        // A long title is cut short in a narrow window. Tooltips are HTML, so the title is escaped.
+        toolTipText = "<html>${StringUtil.escapeXmlEntities(title)}</html>"
         if (selected) font = font.deriveFont(java.awt.Font.BOLD)
         accessibleContext.accessibleName = "${f.severity.label}, line ${f.line}, $title" + if (outOfDate) ", may be out of date" else ""
     }

@@ -4,8 +4,16 @@
     <vendor url="https://www.codzee.io">Codzee</vendor>
     <description><![CDATA[
         <p>Review your local changes with Codzee before you push. See the findings on the right lines and apply suggested fixes with one click.</p>
-        <p>Needs a Codzee account and a repository connected to Codzee.</p>
+        <ul>
+            <li>Reviews all, committed or uncommitted changes, only when you ask</li>
+            <li>Never sends files that look like they hold secrets, such as <code>.env</code></li>
+            <li>Works in every JetBrains IDE and with every language</li>
+        </ul>
+        <p>Needs a Codzee account and a repository connected to Codzee. Your changes and the full contents of the changed files are sent to Codzee for the review. <a href="https://www.codzee.io/privacy">Privacy policy</a></p>
     ]]></description>
+    <change-notes><![CDATA[
+        <p>First version: sign in, review your changes, see the findings in the editor and apply suggested fixes.</p>
+    ]]></change-notes>
 
     <depends>com.intellij.modules.platform</depends>
 

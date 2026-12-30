@@ -128,6 +128,20 @@ class ReviewViewTest : BasePlatformTestCase() {
         assertTrue("Fixed" in texts())
     }
 
+    fun `test every control has a name for screen readers`() {
+        val r = review(finding("src/a.py", 1, Severity.MAJOR, "x").copy(suggestion = "y"), leftOut = listOf(".env"))
+        val places = Placed(r, placeFindings(r.findings, r.sentHashes, mapOf("src/a.py" to "one\ntwo\n")))
+        for (state in listOf(ready.copy(review = r), ready.copy(progress = "p", canStop = true), ready.copy(error = "e", connect = true, repos = listOf(root, Path.of("/x"))))) {
+            show(state, places)
+            for (c in all()) if (c is javax.swing.AbstractButton || c is JComboBox<*>) {
+                if (c.parent is JComboBox<*>) continue
+                val name = c.accessibleContext.accessibleName ?: all().filter(JLabel::class.java).toList().firstOrNull { it.labelFor === c }?.text
+                assertFalse("no name: $c", name.isNullOrBlank())
+                assertTrue("not reachable by keyboard: $c", c.isFocusable)
+            }
+        }
+    }
+
     fun `test only minor findings are called optional, and none says so`() {
         show(ready.copy(review = review(finding("src/a.py", 1, Severity.MINOR, "x"))))
         assertTrue(texts().any { it.startsWith("Fixing these is optional, except security") })
@@ -139,6 +153,7 @@ class ReviewViewTest : BasePlatformTestCase() {
     fun `test a finding is never shown as HTML`() {
         show(ready.copy(review = review(finding("<html><b>x", 1, Severity.MAJOR, "<html><img src=x>"))))
         assertEquals("<html><img src=x>", links().single().text)
+        assertEquals("<html>&lt;html&gt;&lt;img src=x&gt;</html>", links().single().toolTipText)
         for (c in all()) if (c is javax.swing.JComponent) assertNull(c.getClientProperty(BasicHTML.propertyKey))
     }
 }

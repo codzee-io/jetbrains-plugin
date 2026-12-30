@@ -1,3 +1,4 @@
+import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
@@ -19,6 +20,8 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
 
     intellijPlatform {
+        pluginVerifier()
+        zipSigner()
         // Build against the oldest supported version.
         intellijIdea("2025.3")
         testFramework(TestFrameworkType.Platform)
@@ -31,6 +34,26 @@ intellijPlatform {
             sinceBuild = "253"
             untilBuild = provider { null }
         }
+    }
+
+    pluginVerification {
+        ides {
+            // Each IDE takes several GB, so one can be checked at a time: -PverifyIde=2026.1, or a path to an installed IDE.
+            val chosen = providers.gradleProperty("verifyIde").orNull
+            for (ide in chosen?.let(::listOf) ?: listOf("2025.3", "2026.1", "2026.2", "2026.3")) {
+                if (ide.startsWith("/")) local(ide) else create(IntelliJPlatformType.IntellijIdea, ide)
+            }
+        }
+    }
+
+    // Keys and the publishing token come only from the environment, never from a file here.
+    signing {
+        certificateChain = providers.environmentVariable("CERTIFICATE_CHAIN")
+        privateKey = providers.environmentVariable("PRIVATE_KEY")
+        password = providers.environmentVariable("PRIVATE_KEY_PASSWORD")
+    }
+    publishing {
+        token = providers.environmentVariable("PUBLISH_TOKEN")
     }
 }
 

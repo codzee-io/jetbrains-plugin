@@ -2,11 +2,11 @@ package io.codzee.review.ui
 
 import com.intellij.ui.components.JBLabel
 import com.intellij.ui.components.JBTextArea
+import com.intellij.ui.components.panels.HorizontalLayout
 import com.intellij.ui.components.panels.VerticalLayout
 import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
 import java.awt.Dimension
-import java.awt.FlowLayout
 import java.awt.Rectangle
 import javax.swing.JButton
 import javax.swing.JComponent
@@ -34,7 +34,7 @@ fun plainText(text: String): JBTextArea = JBTextArea(text).apply {
 
 fun button(text: String, action: () -> Unit): JButton = JButton(text).apply { addActionListener { action() } }
 
-fun row(vararg parts: JComponent): JPanel = JPanel(FlowLayout(FlowLayout.LEADING, JBUI.scale(6), 0)).apply {
+fun row(vararg parts: JComponent): JPanel = JPanel(HorizontalLayout(JBUI.scale(6))).apply {
     isOpaque = false
     parts.forEach(::add)
 }
