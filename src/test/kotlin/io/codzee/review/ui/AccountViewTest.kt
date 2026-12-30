@@ -23,6 +23,7 @@ class AccountViewTest : BasePlatformTestCase() {
         override fun chooseScope(scope: io.codzee.review.api.Scope) = Unit
         override fun openWebsite() = Unit
         override fun open(index: Int) = Unit
+        override fun applyFix(index: Int) = Unit
     })
     private fun show(state: AuthState) = panel.show(state, io.codzee.review.review.ReviewState(), null)
 

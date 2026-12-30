@@ -37,6 +37,7 @@ class ReviewViewTest : BasePlatformTestCase() {
             override fun chooseScope(scope: Scope) { calls += "scope $scope" }
             override fun openWebsite() { calls += "website" }
             override fun open(index: Int) { calls += "open $index" }
+            override fun applyFix(index: Int) { calls += "fix $index" }
         },
     )
 
@@ -111,6 +112,20 @@ class ReviewViewTest : BasePlatformTestCase() {
         links().first().doClick()
         assertEquals(listOf("open 2"), calls)
         assertTrue("Critical · bug\n\nWrong total. It ignores x." in texts())
+    }
+
+    fun `test Apply fix is there only for a suggested change, then says fixed, or why not`() {
+        val r = review(finding("src/a.py", 1, Severity.MAJOR, "x").copy(suggestion = "y"), finding("src/a.py", 2, Severity.MINOR, "z"))
+        val places = placeFindings(r.findings, r.sentHashes, mapOf("src/a.py" to "one\ntwo\n"))
+        show(ready.copy(review = r), Placed(r, places))
+        assertEquals(1, all().filter(JButton::class.java).toList().count { it.text == "Apply fix" })
+        button("Apply fix")!!.doClick()
+        assertEquals(listOf("fix 0"), calls)
+        show(ready.copy(review = r), Placed(r, places, problem = 0 to "This fix no longer matches the file"))
+        assertTrue("This fix no longer matches the file" in texts())
+        show(ready.copy(review = r), Placed(r, places, fixed = setOf(0)))
+        assertNull(button("Apply fix"))
+        assertTrue("Fixed" in texts())
     }
 
     fun `test only minor findings are called optional, and none says so`() {

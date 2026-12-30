@@ -29,6 +29,7 @@ interface ReviewActions {
     fun chooseScope(scope: Scope)
     fun openWebsite()
     fun open(index: Int)
+    fun applyFix(index: Int)
 }
 
 private const val ONLY_MINOR = "Fixing these is optional, except security or data loss problems. You don't need another review after every small fix."
@@ -124,7 +125,7 @@ private fun findingsView(state: ReviewState, placed: Placed?, selected: Int?, ac
     if (findings.isNotEmpty() && findings.all { it.severity == Severity.MINOR }) add(plainText(ONLY_MINOR).muted())
     for ((file, items) in groupFindings(findings)) {
         add(plainLabel(file).apply { icon = AllIcons.FileTypes.Any_type })
-        for (index in items) add(findingRow(findings[index], index, placed?.findings?.get(index)?.outOfDate == true, index == selected, actions))
+        for (index in items) add(findingRow(findings[index], index, placed, index == selected, actions))
     }
     findings.getOrNull(selected ?: -1)?.let { f ->
         add(JPanel(BorderLayout()).apply {
@@ -136,7 +137,9 @@ private fun findingsView(state: ReviewState, placed: Placed?, selected: Int?, ac
     if (review.leftOut.isNotEmpty()) add(plainText("Left out because they look like secrets: ${review.leftOut.joinToString(", ")}").muted())
 }
 
-private fun findingRow(f: Finding, index: Int, outOfDate: Boolean, selected: Boolean, actions: ReviewActions): JComponent {
+private fun findingRow(f: Finding, index: Int, placed: Placed?, selected: Boolean, actions: ReviewActions): JComponent {
+    val fixed = placed != null && index in placed.fixed
+    val outOfDate = !fixed && placed?.findings?.get(index)?.outOfDate == true
     val title = findingTitle(f.body)
     val link = ActionLink("") { actions.open(index) }.apply {
         putClientProperty("html.disable", true)
@@ -151,7 +154,14 @@ private fun findingRow(f: Finding, index: Int, outOfDate: Boolean, selected: Boo
         // The severity is always a word too, never only a colour.
         add(plainLabel("${f.severity.label}  ${f.line}").apply { icon = f.severity.icon }, BorderLayout.WEST)
         add(link, BorderLayout.CENTER)
-        if (outOfDate) add(plainText(OUT_OF_DATE).muted(), BorderLayout.SOUTH)
+        if (fixed) add(plainLabel("Fixed").apply { icon = AllIcons.General.InspectionsOK }, BorderLayout.EAST)
+        else if (f.suggestion != null) add(button("Apply fix") { actions.applyFix(index) }.apply {
+            name = "fix-$index"
+            accessibleContext.accessibleName = "Apply fix: $title"
+        }, BorderLayout.EAST)
+        val problem = placed?.problem?.takeIf { it.first == index && !fixed }?.second
+        if (problem != null) add(plainText(problem).apply { foreground = NamedColorUtil.getErrorForeground() }, BorderLayout.SOUTH)
+        else if (outOfDate) add(plainText(OUT_OF_DATE).muted(), BorderLayout.SOUTH)
     }
 }
 

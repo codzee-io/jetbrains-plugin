@@ -12,6 +12,11 @@
     <extensions defaultExtensionNs="com.intellij">
         <toolWindow id="Codzee" anchor="right" icon="/icons/codzee.svg"
                     factoryClass="io.codzee.review.ui.CodzeeToolWindowFactory"/>
+        <intentionAction>
+            <className>io.codzee.review.ui.ApplyFixIntention</className>
+            <category>Codzee</category>
+            <skipBeforeAfter>true</skipBeforeAfter>
+        </intentionAction>
     </extensions>
 
     <actions>

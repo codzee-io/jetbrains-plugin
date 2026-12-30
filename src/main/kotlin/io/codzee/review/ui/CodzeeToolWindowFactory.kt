@@ -73,6 +73,7 @@ class CodzeeToolWindowFactory : ToolWindowFactory, DumbAware {
                 override fun chooseRepo(root: Path) = service.controller.chooseRepo(root)
                 override fun chooseScope(scope: Scope) = service.controller.chooseScope(scope)
                 override fun openWebsite() = BrowserUtil.browse(WEB_URL)
+                override fun applyFix(index: Int) = service.applyFix(index)
                 override fun open(index: Int) {
                     val review = service.controller.state.value.review ?: return
                     scope.launch { openFinding(project, service, review, index) }
