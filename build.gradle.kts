@@ -42,7 +42,8 @@ tasks {
 
     register<JavaExec>("fakeCodzee") {
         description = "A pretend Codzee on this computer, for trying the plugin without an account"
-        classpath = sourceSets.test.get().runtimeClasspath
+        // The compile classpath adds the Kotlin library, which normally comes from the IDE.
+        classpath = sourceSets.test.get().runtimeClasspath + sourceSets.test.get().compileClasspath
         mainClass = "io.codzee.review.FakeCodzeeKt"
     }
 }
