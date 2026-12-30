@@ -1,0 +1,16 @@
+<idea-plugin>
+    <id>io.codzee.jetbrains</id>
+    <name>Codzee</name>
+    <vendor url="https://www.codzee.io">Codzee</vendor>
+    <description><![CDATA[
+        <p>Review your local changes with Codzee before you push. See the findings on the right lines and apply suggested fixes with one click.</p>
+        <p>Needs a Codzee account and a repository connected to Codzee.</p>
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <toolWindow id="Codzee" anchor="right" icon="/icons/codzee.svg"
+                    factoryClass="io.codzee.review.ui.CodzeeToolWindowFactory"/>
+    </extensions>
+</idea-plugin>
