@@ -19,23 +19,22 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
-import java.util.Collections
 
 private val TOKEN = "czed_" + "t".repeat(43)
 private const val ME = """{"workspace":"Acme","login":"dev","limit":20,"used":6,"left":14,"resetsAt":"2027-01-01T00:00:00.000Z"}"""
 private const val PENDING = """{"error":"authorization_pending"}"""
 private const val EXPIRED_TEXT = "The sign-in code expired. Click Sign in for a new one."
 
-private class MemoryStore(@Volatile var saved: String? = null) : TokenStore {
+class MemoryStore(@Volatile var saved: String? = null) : TokenStore {
     override fun get() = saved
     override fun set(token: String?) { saved = token }
 }
 
 class AccountControllerTest {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private val opened = Collections.synchronizedList(mutableListOf<String>())
-    private val sleeps = Collections.synchronizedList(mutableListOf<Long>())
-    private val requests = Collections.synchronizedList(mutableListOf<ApiRequest>())
+    private val opened = java.util.concurrent.CopyOnWriteArrayList<String>(listOf())
+    private val sleeps = java.util.concurrent.CopyOnWriteArrayList<Long>(listOf())
+    private val requests = java.util.concurrent.CopyOnWriteArrayList<ApiRequest>(listOf())
     @Volatile private var now = 0L
 
     @After fun stop() = scope.cancel()
@@ -189,6 +188,38 @@ class AccountControllerTest {
         offline.load()
         assertTrue(offline.reach<AuthState.SignedIn> { it.error != null }.error!!.startsWith("Could not reach Codzee"))
         assertEquals(TOKEN, kept.saved)
+    }
+
+    @Test fun `a rejected token is forgotten, but never a newer one`() = runBlocking {
+        val store = MemoryStore(TOKEN)
+        val c = controller(store)
+        c.load()
+        c.reach<AuthState.SignedIn>()
+        c.rejected("czed_older")
+        c.refresh()
+        c.reach<AuthState.SignedIn>()
+        Thread.sleep(50)
+        assertEquals(TOKEN, store.saved)
+        c.refresh()
+        c.rejected(TOKEN)
+        c.refresh()
+        assertTrue(c.reach<AuthState.SignedOut>().message != null)
+        Thread.sleep(50)
+        assertTrue(c.state.value is AuthState.SignedOut)
+        assertNull(store.saved)
+    }
+
+    @Test fun `a refresh right behind sign out does not undo it`() = runBlocking {
+        repeat(50) {
+            val store = MemoryStore(TOKEN)
+            val c = controller(store)
+            c.load()
+            c.signOut()
+            c.refresh()
+            c.refresh()
+            c.reach<AuthState.SignedOut>()
+            assertNull(store.saved)
+        }
     }
 
     @Test fun `sign out ends the token on Codzee, and here even when Codzee can't be reached`() = runBlocking {

@@ -54,6 +54,7 @@ class AccountController(
 
     private val lock = Any()
     private var job: Job? = null
+    private var unstoppable: Job? = null
     private var signInJob: Job? = null
 
     fun load(): Unit = next { loadAccount() }
@@ -70,7 +71,7 @@ class AccountController(
     /** Also ends a sign-in whose token arrived at the last moment. */
     fun cancelSignIn(): Unit = synchronized(lock) { if (signingIn()) signOut() }
 
-    fun signOut(): Unit = next {
+    fun signOut(): Unit = next(mustFinish = true) {
         // Finished even if another step is asked for meanwhile: a half sign-out would leave the token.
         withContext(NonCancellable) {
             val token = io { store.get() }
@@ -84,32 +85,42 @@ class AccountController(
 
     suspend fun token(): String? = io { store.get() }
 
-    /** Codzee no longer accepts the token. */
-    suspend fun rejected() {
+    /** Codzee no longer accepts [token]. Does nothing when another sign-in has replaced it. */
+    fun rejected(token: String?): Unit = synchronized(lock) {
+        if (!signingIn()) next(mustFinish = true) { if (io { store.get() } == token) forget() }
+    }
+
+    private suspend fun forget() = withContext(NonCancellable) {
         io { store.set(null) }
         current.value = AuthState.SignedOut(NOT_SIGNED_IN)
     }
 
-    private fun next(step: suspend () -> Unit) {
+    /** Stops the step before this one, unless that one [mustFinish]: every later step waits for those. */
+    private fun next(mustFinish: Boolean = false, step: suspend () -> Unit) {
         synchronized(lock) {
-            val before = job
-            job = scope.launch {
+            val before = job?.takeIf { it !== unstoppable }
+            val waitFor = unstoppable
+            val started = scope.launch {
                 before?.cancelAndJoin()
+                waitFor?.join()
                 step()
             }
+            job = started
+            if (mustFinish) unstoppable = started
         }
     }
 
     private suspend fun loadAccount() {
         val token = io { store.get() }
         if (token == null) {
-            current.value = AuthState.SignedOut()
+            // Already signed out: keep the reason that is showing.
+            if (current.value !is AuthState.SignedOut) current.value = AuthState.SignedOut()
             return
         }
         when (val me = io { api.me(token) }) {
             is ApiResult.Ok -> current.value = AuthState.SignedIn(me.value)
             is ApiResult.Failed ->
-                if (me.status == 401) rejected()
+                if (me.status == 401) forget()
                 else current.value = AuthState.SignedIn((current.value as? AuthState.SignedIn)?.account, me.message)
         }
     }
