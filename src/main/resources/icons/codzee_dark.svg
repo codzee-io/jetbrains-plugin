@@ -1,1 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="2 2 20 20" fill="none" stroke="#CED0D6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 6.5A7 7 0 1 0 17 17.5"/><path d="M10 10l-2 2 2 2"/><path d="M14 10l2 2-2 2"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="40 40 320 320">
+  <defs>
+    <linearGradient id="top" gradientUnits="userSpaceOnUse" x1="205" y1="140" x2="258" y2="52"><stop offset="0" stop-color="#5fd91c"/><stop offset=".3" stop-color="#7de81c"/><stop offset=".7" stop-color="#a6f522"/><stop offset="1" stop-color="#d2fb4e"/></linearGradient>
+    <linearGradient id="left" gradientUnits="userSpaceOnUse" x1="76" y1="180" x2="180" y2="125"><stop offset="0" stop-color="#22e052"/><stop offset=".45" stop-color="#0a9f48"/><stop offset="1" stop-color="#02502f"/></linearGradient>
+    <linearGradient id="low" gradientUnits="userSpaceOnUse" x1="80" y1="230" x2="180" y2="285"><stop offset="0" stop-color="#0a9a45"/><stop offset=".35" stop-color="#0cae4c"/><stop offset="1" stop-color="#04603a"/></linearGradient>
+    <linearGradient id="bottom" gradientUnits="userSpaceOnUse" x1="150" y1="330" x2="245" y2="275"><stop offset="0" stop-color="#a4f024"/><stop offset=".5" stop-color="#22b83a"/><stop offset="1" stop-color="#046a30"/></linearGradient>
+    <linearGradient id="flap" gradientUnits="userSpaceOnUse" x1="265" y1="230" x2="285" y2="305"><stop offset="0" stop-color="#b4f528"/><stop offset="1" stop-color="#1cc43c"/></linearGradient>
+    <linearGradient id="code" gradientUnits="userSpaceOnUse" x1="0" y1="171" x2="0" y2="234"><stop offset="0" stop-color="#a4f52a"/><stop offset=".5" stop-color="#7de828"/><stop offset="1" stop-color="#4fd82c"/></linearGradient>
+  </defs>
+  <path fill="#045a30" d="M84 198 141 172V234Z"/>
+  <path fill="url(#low)" d="M75 222V195H78L208 271 150 304Q137 311 125 305L90 284Q75 274 75 258Z"/>
+  <path fill="url(#left)" d="M75 222V134Q75 117 90 109C125 97 160 112 197 138L90 201Q76 209 75 222Z"/>
+  <path fill="url(#top)" d="M88 111 192 53Q206 46 220 53L317 111Q334 125 317 139L268 166Q255 174 242 166L190 134C158 110 122 98 88 111Z"/>
+  <path fill="url(#bottom)" d="M125 305Q137 311 150 304L256 242V290C256 318 243 332 226 341L215 347Q202 353 188 345Z"/>
+  <path fill="url(#flap)" d="M252 242Q252 225 266 225 273 225 280 230L318 254Q334 267 318 281L238 335C250 322 253 306 252 288Z"/>
+  <path fill="url(#code)" d="M193 171V186L167 202 193 219V234L153 210Q147 202 153 195ZM218 171V186L244 202 218 219V234L258 210Q264 202 258 195Z"/>
+</svg>
