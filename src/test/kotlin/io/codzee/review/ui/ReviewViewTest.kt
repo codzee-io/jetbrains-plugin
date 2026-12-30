@@ -128,6 +128,25 @@ class ReviewViewTest : BasePlatformTestCase() {
         assertTrue("Fixed" in texts())
     }
 
+    private fun rowText(name: String, value: Any): String {
+        @Suppress("UNCHECKED_CAST")
+        val renderer = box(name).renderer as javax.swing.ListCellRenderer<Any>
+        val row = renderer.getListCellRendererComponent(javax.swing.JList(), value, 0, false, false)
+        return (row as com.intellij.ui.SimpleColoredComponent).getCharSequence(false).toString()
+    }
+
+    fun `test the drop-downs show folder names as they are, and why a choice is empty`() {
+        val odd = Path.of("/w/<html><b>x")
+        show(ready.copy(repos = listOf(root, odd), scopes = Scope.entries.associateWith { if (it == Scope.UNCOMMITTED) "nothing here" else null }))
+        assertEquals("<html><b>x", rowText("repository", odd))
+        assertEquals("Uncommitted changes (nothing here)", rowText("scope", Scope.UNCOMMITTED))
+        assertEquals("All changes", rowText("scope", Scope.ALL))
+    }
+
+    fun `test the plugin knows its own version`() {
+        assertTrue(io.codzee.review.auth.pluginVersion(), Regex("""\d+\.\d+\.\d+.*""").matches(io.codzee.review.auth.pluginVersion()))
+    }
+
     fun `test every control has a name for screen readers`() {
         val r = review(finding("src/a.py", 1, Severity.MAJOR, "x").copy(suggestion = "y"), leftOut = listOf(".env"))
         val places = Placed(r, placeFindings(r.findings, r.sentHashes, mapOf("src/a.py" to "one\ntwo\n")))

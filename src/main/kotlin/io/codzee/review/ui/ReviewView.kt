@@ -3,7 +3,8 @@ package io.codzee.review.ui
 import com.intellij.icons.AllIcons
 import com.intellij.openapi.ui.ComboBox
 import com.intellij.openapi.util.text.StringUtil
-import com.intellij.ui.SimpleListCellRenderer
+import com.intellij.ui.ColoredListCellRenderer
+import com.intellij.ui.SimpleTextAttributes
 import com.intellij.ui.components.ActionLink
 import com.intellij.util.ui.JBFont
 import com.intellij.util.ui.JBUI
@@ -21,6 +22,7 @@ import io.codzee.review.review.plainMarkdown
 import java.awt.BorderLayout
 import java.nio.file.Path
 import javax.swing.JComponent
+import javax.swing.JList
 import javax.swing.JPanel
 
 interface ReviewActions {
@@ -81,13 +83,17 @@ fun reviewView(state: ReviewState, placed: Placed?, selected: Int?, actions: Rev
     if (state.review != null) addAll(findingsView(state, placed?.takeIf { it.review === state.review }, selected, actions))
 }
 
+/** Rows of a drop-down. The text is shown as it is, never as HTML. */
+private fun <T : Any> rowRenderer(draw: ColoredListCellRenderer<T>.(T) -> Unit) = object : ColoredListCellRenderer<T>() {
+    override fun customizeCellRenderer(list: JList<out T>, value: T?, index: Int, selected: Boolean, hasFocus: Boolean) {
+        if (value != null) draw(value)
+    }
+}
+
 private fun repositoryRow(state: ReviewState, busy: Boolean, actions: ReviewActions): JComponent {
     if (state.repos.size < 2) return row(plainLabel("Repository"), plainLabel(state.repo!!.fileName.toString()))
     val box = ComboBox(state.repos.toTypedArray()).apply {
-        renderer = SimpleListCellRenderer.create { label, root, _ ->
-            label.putClientProperty("html.disable", true)
-            label.text = root?.fileName?.toString().orEmpty()
-        }
+        renderer = rowRenderer { root -> append(root.fileName.toString()) }
         selectedItem = state.repo
         isEnabled = !busy
         name = "repository"
@@ -98,10 +104,10 @@ private fun repositoryRow(state: ReviewState, busy: Boolean, actions: ReviewActi
 
 private fun scopeRow(state: ReviewState, busy: Boolean, actions: ReviewActions): JComponent {
     val box = ComboBox(Scope.entries.toTypedArray()).apply {
-        renderer = SimpleListCellRenderer.create { label, scope, _ ->
+        renderer = rowRenderer { scope ->
             val reason = state.scopes?.get(scope)
-            label.text = scope?.label.orEmpty() + (reason?.let { " ($it)" } ?: "")
-            label.isEnabled = reason == null
+            if (reason == null) append(scope.label)
+            else append("${scope.label} ($reason)", SimpleTextAttributes.GRAYED_ATTRIBUTES)
         }
         selectedItem = state.scope
         isEnabled = !busy

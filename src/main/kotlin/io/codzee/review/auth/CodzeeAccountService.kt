@@ -5,7 +5,6 @@ import com.intellij.credentialStore.Credentials
 import com.intellij.credentialStore.generateServiceName
 import com.intellij.ide.BrowserUtil
 import com.intellij.ide.passwordSafe.PasswordSafe
-import com.intellij.ide.plugins.PluginManager
 import com.intellij.openapi.application.ApplicationInfo
 import com.intellij.openapi.application.ApplicationNamesInfo
 import com.intellij.openapi.components.Service
@@ -28,8 +27,7 @@ class CodzeeAccountService(scope: CoroutineScope) {
     private val base = apiBase(System.getProperty("codzee.api.url"))
 
     val api: CodzeeApi by lazy {
-        val version = PluginManager.getPluginByClass(CodzeeAccountService::class.java)?.version ?: "0"
-        CodzeeApi(base, version, JdkSender {
+        CodzeeApi(base, pluginVersion(), JdkSender {
             val proxy = JdkProxyProvider.getInstance()
             proxy(proxy.proxySelector)
             authenticator(proxy.authenticator)
@@ -68,3 +66,7 @@ internal class PasswordSafeStore(base: String) : TokenStore {
 
     override fun set(token: String?) = PasswordSafe.instance.set(attributes, token?.let { Credentials("codzee", it) })
 }
+
+/** Written into the plugin by the build: the IDE's own ways to ask for it are internal. */
+internal fun pluginVersion(): String =
+    CodzeeAccountService::class.java.getResource("/codzee-version.txt")?.readText()?.trim() ?: "0"

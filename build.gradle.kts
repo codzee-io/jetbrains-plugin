@@ -1,5 +1,6 @@
 import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
+import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
@@ -13,6 +14,8 @@ kotlin {
         // The oldest supported IDE (2025.3) ships Kotlin 2.2.
         languageVersion = KotlinVersion.KOTLIN_2_2
         apiVersion = KotlinVersion.KOTLIN_2_2
+        // Without this, our classes get copies of the IDE's own default methods, some of them deprecated.
+        jvmDefault = JvmDefaultMode.NO_COMPATIBILITY
     }
 }
 
@@ -61,6 +64,12 @@ intellijPlatform {
 val plainTests = listOf("io.codzee.review.api.*", "io.codzee.review.auth.*", "io.codzee.review.git.*", "io.codzee.review.review.*")
 
 tasks {
+    processResources {
+        val version = project.version.toString()
+        inputs.property("version", version)
+        filesMatching("codzee-version.txt") { expand("version" to version) }
+    }
+
     test {
         filter { plainTests.forEach(::excludeTestsMatching) }
     }
