@@ -19,6 +19,8 @@
             <add-to-group group-id="ToolsMenu" anchor="last"/>
             <action id="Codzee.Open" class="io.codzee.review.ui.OpenCodzeeAction" text="Open Codzee"
                     description="Open the Codzee window"/>
+            <action id="Codzee.Review" class="io.codzee.review.ui.ReviewAction" text="Review My Changes with Codzee"
+                    description="Review your local changes; uses 1 editor review"/>
             <action id="Codzee.SignIn" class="io.codzee.review.ui.SignInAction" text="Sign in to Codzee"
                     description="Sign in to Codzee in the browser"/>
             <action id="Codzee.SignOut" class="io.codzee.review.ui.SignOutAction" text="Sign Out of Codzee"

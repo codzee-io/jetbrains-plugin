@@ -10,7 +10,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -100,8 +99,10 @@ class AccountController(
         synchronized(lock) {
             val before = job?.takeIf { it !== unstoppable }
             val waitFor = unstoppable
+            // Now, not when the new step gets its turn: until then a cancelled sign-in would still count as one.
+            before?.cancel()
             val started = scope.launch {
-                before?.cancelAndJoin()
+                before?.join()
                 waitFor?.join()
                 step()
             }

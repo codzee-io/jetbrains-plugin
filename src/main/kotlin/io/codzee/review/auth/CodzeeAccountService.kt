@@ -16,7 +16,9 @@ import io.codzee.review.api.CodzeeApi
 import io.codzee.review.api.DEFAULT_API_URL
 import io.codzee.review.api.JdkSender
 import io.codzee.review.api.apiBase
+import io.codzee.review.review.forgetConsent
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import java.net.InetAddress
 
 /** The signed-in account, shared by every open project in this IDE. */
@@ -36,7 +38,11 @@ class CodzeeAccountService(scope: CoroutineScope) {
     }
 
     val controller: AccountController by lazy {
-        AccountController(api, PasswordSafeStore(base), scope, ::deviceName, { BrowserUtil.browse(it) }).also { it.load() }
+        AccountController(api, PasswordSafeStore(base), scope, ::deviceName, { BrowserUtil.browse(it) }).also { controller ->
+            controller.load()
+            // Agreeing to send changes ends with the sign-in.
+            scope.launch { controller.state.collect { if (it is AuthState.SignedOut) forgetConsent() } }
+        }
     }
 
     /** Codzee replaces a sign-in with the same device name, so the IDE's name is part of it. */
@@ -50,7 +56,7 @@ class CodzeeAccountService(scope: CoroutineScope) {
     }
 }
 
-private class PasswordSafeStore(base: String) : TokenStore {
+internal class PasswordSafeStore(base: String) : TokenStore {
     // Several JetBrains IDEs can share one keychain: the product code keeps their sign-ins apart.
     // A development server gets its own entry, so the real token can never be sent to it.
     private val attributes = CredentialAttributes(

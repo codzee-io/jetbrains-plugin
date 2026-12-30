@@ -146,6 +146,16 @@ class AccountControllerTest {
         assertEquals("Acme", c.reach<AuthState.SignedIn> { it.account != null }.account!!.workspace)
     }
 
+    @Test fun `sign in right behind cancel is not ignored`() = runBlocking {
+        repeat(50) {
+            val c = controller(MemoryStore(), listOf(ApiAnswer(200, """{"token":"$TOKEN"}""")))
+            c.signIn()
+            c.cancelSignIn()
+            c.signIn()
+            c.reach<AuthState.SignedIn> { it.account != null }
+        }
+    }
+
     @Test fun `cancelling just as the token arrives leaves no sign-in behind`() = runBlocking {
         val saving = CompletableDeferred<Unit>()
         val release = java.util.concurrent.CountDownLatch(1)
