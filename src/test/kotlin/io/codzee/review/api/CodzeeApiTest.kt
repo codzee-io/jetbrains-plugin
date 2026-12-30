@@ -170,6 +170,18 @@ class CodzeeApiTest {
         }
     }
 
+    @Test fun `401 is still 401 when the IDE has a proxy login`() {
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext("/") { it.sendResponseHeaders(401, -1); it.close() }
+        server.start()
+        try {
+            val sender = JdkSender { authenticator(object : java.net.Authenticator() {}) }
+            assertEquals(401, api(sender, "http://127.0.0.1:${server.address.port}").me(TOKEN).failed().status)
+        } finally {
+            server.stop(0)
+        }
+    }
+
     @Test fun `the allowance line gives the UTC reset date`() {
         assertEquals("14 of 20 editor reviews left this month, resets 1 January", allowanceLine(Account("w", "l", 20, 6, 14, "2027-01-01T00:00:00.000Z")))
         assertEquals("0 of 5 editor reviews left this month", allowanceLine(Account("w", "l", 5, 5, 0, "bad")))

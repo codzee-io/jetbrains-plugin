@@ -13,4 +13,16 @@
         <toolWindow id="Codzee" anchor="right" icon="/icons/codzee.svg"
                     factoryClass="io.codzee.review.ui.CodzeeToolWindowFactory"/>
     </extensions>
+
+    <actions>
+        <group id="Codzee.Menu" text="Codzee" popup="true" icon="/icons/codzee.svg">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <action id="Codzee.Open" class="io.codzee.review.ui.OpenCodzeeAction" text="Open Codzee"
+                    description="Open the Codzee window"/>
+            <action id="Codzee.SignIn" class="io.codzee.review.ui.SignInAction" text="Sign in to Codzee"
+                    description="Sign in to Codzee in the browser"/>
+            <action id="Codzee.SignOut" class="io.codzee.review.ui.SignOutAction" text="Sign Out of Codzee"
+                    description="End this IDE's Codzee sign-in"/>
+        </group>
+    </actions>
 </idea-plugin>

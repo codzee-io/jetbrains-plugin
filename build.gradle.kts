@@ -33,3 +33,16 @@ intellijPlatform {
         }
     }
 }
+
+tasks {
+    // Development: ./gradlew fakeCodzee, then ./gradlew runIde -PcodzeeApi=http://localhost:4000
+    runIde {
+        providers.gradleProperty("codzeeApi").orNull?.let { systemProperty("codzee.api.url", it) }
+    }
+
+    register<JavaExec>("fakeCodzee") {
+        description = "A pretend Codzee on this computer, for trying the plugin without an account"
+        classpath = sourceSets.test.get().runtimeClasspath
+        mainClass = "io.codzee.review.FakeCodzeeKt"
+    }
+}
