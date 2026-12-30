@@ -34,7 +34,26 @@ intellijPlatform {
     }
 }
 
+// Tests that need no IDE run on their own, side by side with the ones that do.
+val plainTests = listOf("io.codzee.review.api.*", "io.codzee.review.auth.*", "io.codzee.review.git.*", "io.codzee.review.review.*")
+
 tasks {
+    test {
+        filter { plainTests.forEach(::excludeTestsMatching) }
+    }
+
+    val plainTest = register<Test>("plainTest") {
+        description = "Tests that need no IDE"
+        group = "verification"
+        testClassesDirs = sourceSets.test.get().output.classesDirs
+        // The compile classpath adds the libraries that normally come from the IDE.
+        classpath = sourceSets.test.get().runtimeClasspath + sourceSets.test.get().compileClasspath
+        filter { plainTests.forEach(::includeTestsMatching) }
+        maxParallelForks = 3
+    }
+
+    check { dependsOn(plainTest) }
+
     // Development: ./gradlew fakeCodzee, then ./gradlew runIde -PcodzeeApi=http://localhost:4000
     runIde {
         providers.gradleProperty("codzeeApi").orNull?.let { systemProperty("codzee.api.url", it) }

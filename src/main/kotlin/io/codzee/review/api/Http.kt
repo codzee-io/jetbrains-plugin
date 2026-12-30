@@ -38,6 +38,8 @@ class JdkSender(configure: HttpClient.Builder.() -> Unit = {}) : HttpSender {
             // The limit covers the whole answer, not only its headers.
             return answer.get(LIMIT_SECONDS, TimeUnit.SECONDS).let { ApiAnswer(it.statusCode(), it.body()) }
         } catch (e: ExecutionException) {
+            // With a proxy login set, some Java versions refuse a 401 that has no WWW-Authenticate header.
+            if (e.cause?.message.orEmpty().contains("header missing for response code 401")) return ApiAnswer(401, "")
             throw IOException("Request failed", e.cause)
         } catch (e: TimeoutException) {
             throw IOException("Request timed out", e)
